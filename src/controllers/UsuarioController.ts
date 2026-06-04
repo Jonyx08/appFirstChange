@@ -3,23 +3,70 @@ import Database from "../config/database";
 import Usuario from "../models/Usuario";
 
 class UsuarioController {
-    public async crear(req: Request, res: Response): Promise<any> {
-    const { nombre, email } = req.body;
+    // public async crear(req: Request, res: Response): Promise<any> {
+    // const { nombre, email } = req.body;
 
-    if (!nombre || !email) {
-        return res.status(400).json({ mensaje: "El nombre y el email son obligatorios" });
-    }
+    // if (!nombre || !email) {
+    //     return res.status(400).json({ mensaje: "El nombre y el email son obligatorios" });
+    // }
 
-    const usuario = new Usuario(nombre, email);
-    const db = Database.getInstance().getConnection();
+    // const usuario = new Usuario(nombre, email);
+    // const db = Database.getInstance().getConnection();
 
-    await db.query(
-        "INSERT INTO usuarios (nombre, email) VALUES (?, ?)",
-        [usuario.getNombre(), usuario.getEmail()]
-    );
+    // await db.query(
+    //     "INSERT INTO usuarios (nombre, email) VALUES (?, ?)",
+    //     [usuario.getNombre(), usuario.getEmail()]
+    // );
 
-    res.json({ mensaje: "Usuario creado" });
-    }
+    // res.json({ mensaje: "Usuario creado" });
+    // }
+
+    public async crear(
+        req: Request,
+        res: Response,
+    ): Promise<void> {
+        try{
+            const {nombre, email} = req.body;
+            const db = Database.getInstance().getConnection();
+            const rutaFoto = req.file
+                ? `/src/uploads/perfiles/${req.file.filename}`
+                : null;
+
+            await db.query(
+                `
+                INSERT INTO usuarios
+                (
+                    nombre,
+                    email,
+                    foto
+                )
+                VALUES
+                (
+                    ?,
+                    ?,
+                    ?
+                )
+                `,
+                [
+                    nombre,
+                    email,
+                    rutaFoto
+                ]
+            );
+
+            res.status(201).json({
+                mensaje: "Usuario creado",
+                foto: rutaFoto
+            });
+            
+        } catch(error){
+
+            res.status(500).json({
+                mensaje: "Error intento",
+                error
+            });  
+        }
+    }   
 
     public async listar(req: Request, res: Response) {
         const db = Database.getInstance().getConnection();
