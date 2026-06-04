@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API ATTEMPT</title>
+</head>
+<body>
+
+    <H1>lista de usuarios</H1>
+    <button onclick="ObtenerUsuarios()">
+        Obtener Usuarios
+    </button>
+    <ul id="lista"></ul>
+    <script>
+
+        async function ObtenerUsuarios() {
+            try{
+            const respuesta = await fetch("http://localhost:3000/user");
+
+            const datos = await respuesta.json();
+
+            const lista = document.getElementById("lista")
+            lista.innerHTML = "";
+
+            datos.forEach(usuario => {
+                lista.innerHTML += `
+                <li>
+                    ${usuario.nombre} - ${usuario.email}
+                    </li>
+                `;
+            });
+        }
+        catch(error){
+            console.log("ERROR:", error);
+            
+        }
+        }
+        
+    </script>
+    
+</body>
+</html>
